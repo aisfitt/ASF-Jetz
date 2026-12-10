@@ -13,9 +13,11 @@ import java.util.Date
 import java.util.Locale
 
 class StatusAdapter(
-    private val daftar: MutableList<Pesanan>,
-    private val onAksi: (Pesanan) -> Unit
+    private val onAksi: (Pesanan) -> Unit,
+    private val onHapus: (Pesanan) -> Unit
 ) : RecyclerView.Adapter<StatusAdapter.StatusViewHolder>() {
+
+    private val daftar = mutableListOf<Pesanan>()
 
     class StatusViewHolder(val binding: ItemStatusPesananBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -73,10 +75,18 @@ class StatusAdapter(
                 else -> "Beri Ulasan"
             }
             btnAksi.setOnClickListener { onAksi(p) }
+            btnHapus.setOnClickListener { onHapus(p) }
         }
     }
 
     override fun getItemCount(): Int = daftar.size
+
+    // Mengisi seluruh daftar (hasil GET dari Supabase)
+    fun isiData(data: List<Pesanan>) {
+        daftar.clear()
+        daftar.addAll(data)
+        notifyDataSetChanged()
+    }
 
     // Ganti satu item setelah status berubah
     fun perbarui(baru: Pesanan) {
@@ -84,6 +94,15 @@ class StatusAdapter(
         if (index >= 0) {
             daftar[index] = baru
             notifyItemChanged(index)
+        }
+    }
+
+    // Hapus satu item setelah berhasil dihapus di server
+    fun hapus(id: String) {
+        val index = daftar.indexOfFirst { it.id == id }
+        if (index >= 0) {
+            daftar.removeAt(index)
+            notifyItemRemoved(index)
         }
     }
 }
