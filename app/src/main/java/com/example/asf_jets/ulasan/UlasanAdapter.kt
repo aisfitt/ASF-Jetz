@@ -1,14 +1,19 @@
 package com.example.asf_jets.ulasan
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.example.asf_jets.data.model.UlasanModel
 import com.example.asf_jets.databinding.ItemUlasanBinding
 
-class UlasanAdapter(dataAwal: List<Ulasan>) :
-    RecyclerView.Adapter<UlasanAdapter.UlasanViewHolder>() {
+class UlasanAdapter(
+    private val usernameSaatIni: String,
+    private val onUbah: (UlasanModel) -> Unit,
+    private val onHapus: (UlasanModel) -> Unit
+) : RecyclerView.Adapter<UlasanAdapter.UlasanViewHolder>() {
 
-    private val daftarUlasan = ArrayList(dataAwal)
+    private val daftarUlasan = ArrayList<UlasanModel>()
 
     // ViewHolder: memegang view satu item (lewat ViewBinding)
     class UlasanViewHolder(val binding: ItemUlasanBinding) :
@@ -28,15 +33,22 @@ class UlasanAdapter(dataAwal: List<Ulasan>) :
         holder.binding.tvNama.text = ulasan.nama
         holder.binding.ratingItem.rating = ulasan.rating
         holder.binding.tvKomentar.text = ulasan.komentar
+
+        // Ubah dan Hapus hanya untuk ulasan milik sendiri
+        val milikSendiri = ulasan.nama == usernameSaatIni
+        holder.binding.llAksi.visibility = if (milikSendiri) View.VISIBLE else View.GONE
+        holder.binding.btnUbah.setOnClickListener { onUbah(ulasan) }
+        holder.binding.btnHapus.setOnClickListener { onHapus(ulasan) }
     }
 
     // Jumlah item
     override fun getItemCount(): Int = daftarUlasan.size
 
-    // Menambah ulasan baru di urutan paling atas
-    fun tambahUlasan(ulasan: Ulasan) {
-        daftarUlasan.add(0, ulasan)
-        notifyItemInserted(0)
+    // Mengisi seluruh daftar (hasil GET dari Supabase)
+    fun isiData(data: List<UlasanModel>) {
+        daftarUlasan.clear()
+        daftarUlasan.addAll(data)
+        notifyDataSetChanged()
     }
 
     // Rata-rata rating semua ulasan (0 jika belum ada)

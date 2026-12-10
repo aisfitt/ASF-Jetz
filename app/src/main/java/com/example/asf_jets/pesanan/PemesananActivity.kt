@@ -9,10 +9,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.asf_jets.R
+import com.example.asf_jets.data.api.SupabaseApiClient
+import com.example.asf_jets.data.model.keSupabase
 import com.example.asf_jets.databinding.ActivityPemesananBinding
 import com.example.asf_jets.katalog.Bibit
 import com.example.asf_jets.katalog.DataBibit
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class PemesananActivity : AppCompatActivity() {
 
@@ -82,6 +89,9 @@ class PemesananActivity : AppCompatActivity() {
         binding.tvTotal.text = DataBibit.formatRupiah(DataBibit.hargaAngka(bibit) * jumlah)
     }
 
+    private fun buatId(): String =
+        "PSN-" + SimpleDateFormat("yyMMddHHmmss", Locale.US).format(Date())
+
     private fun buatPesanan() {
         val nama = binding.etNama.text.toString().trim()
         val nomor = binding.etNomor.text.toString().trim()
@@ -102,7 +112,7 @@ class PemesananActivity : AppCompatActivity() {
         }
 
         val pesanan = Pesanan(
-            id = PesananStore.buatId(),
+            id = buatId(),
             namaBibit = bibit.nama,
             jumlah = jumlah,
             total = DataBibit.hargaAngka(bibit) * jumlah,
@@ -113,12 +123,45 @@ class PemesananActivity : AppCompatActivity() {
             status = Pesanan.DIPROSES,
             waktu = System.currentTimeMillis()
         )
-        PesananStore.simpan(this, pesanan)
 
-        val intent = Intent(this, PesananDibuatActivity::class.java)
-        intent.putExtra(PesananDibuatActivity.EXTRA_ID, pesanan.id)
-        startActivity(intent)
-        finish()
+        // Pemilik pesanan = username yang sedang login
+        val username = getSharedPreferences("UserPref", Context.MODE_PRIVATE)
+            .getString("username", "") ?: ""
+
+        // === CREATE: kirim pesanan ke Supabase (tabel pesanan) ===
+        binding.btnBuat.isEnabled = false // cegah klik dua kali
+
+        lifecycleScope.launch {
+            try {
+                val response = SupabaseApiClient.apiService.buatPesanan(keSupabase(pesanan, username))
+
+                if (response.isSuccessful) {
+                    val intent = Intent(this@PemesananActivity, PesananDibuatActivity::class.java)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_ID, pesanan.id)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_BIBIT, pesanan.namaBibit)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_JUMLAH, pesanan.jumlah)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_TOTAL, pesanan.total)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_PENERIMA, pesanan.penerima)
+                    intent.putExtra(PesananDibuatActivity.EXTRA_ALAMAT, pesanan.alamat)
+                    startActivity(intent)
+                    finish()
+                } else {
+                    binding.btnBuat.isEnabled = true
+                    Toast.makeText(
+                        this@PemesananActivity,
+                        "Gagal membuat pesanan (kode ${response.code()})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                binding.btnBuat.isEnabled = true
+                Toast.makeText(
+                    this@PemesananActivity,
+                    "Tidak dapat terhubung ke server",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

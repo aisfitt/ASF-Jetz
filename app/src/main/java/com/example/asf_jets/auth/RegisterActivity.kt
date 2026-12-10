@@ -10,8 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.asf_jets.R
+import com.example.asf_jets.data.api.SupabaseApiClient
+import com.example.asf_jets.data.model.UserModel
 import com.example.asf_jets.databinding.ActivityRegisterBinding
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -85,24 +89,58 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // === SIMPAN DATA REGISTRASI ===
-            // Pakai file "RegisterPref" (bukan "UserPref") supaya tidak ikut terhapus saat logout
-            val registerPref = getSharedPreferences("RegisterPref", Context.MODE_PRIVATE)
-            val editor = registerPref.edit()
-            editor.putString("nama", nama)
-            editor.putString("email", email)
-            editor.putString("username", username)
-            editor.putString("password", password)
-            editor.apply()
+            // === INSERT KE SUPABASE (tabel users) ===
+            binding.btnRegistrasi.isEnabled = false // cegah klik dua kali
 
-            Log.d("RegisterActivity", "Registrasi berhasil: $username ($email)")
+            lifecycleScope.launch {
+                try {
+                    val response = SupabaseApiClient.apiService.registerUser(
+                        UserModel(nama, email, username, password)
+                    )
 
-            // Tampilkan halaman informasi "Registrasi Berhasil"
-            val intent = Intent(this, RegisterSuccessActivity::class.java)
-            intent.putExtra("EXTRA_NAMA", nama)
-            startActivity(intent)
-            finish() // Tutup halaman registrasi supaya tidak bisa kembali ke form
+                    if (response.isSuccessful) {
+                        simpanLokalDanLanjut(nama, email, username, password)
+                    } else if (response.code() == 409) {
+                        // 409 = username atau email sudah ada (kolom unique)
+                        binding.btnRegistrasi.isEnabled = true
+                        binding.etUsername.error = "Username atau email sudah terdaftar!"
+                    } else {
+                        binding.btnRegistrasi.isEnabled = true
+                        Toast.makeText(
+                            this@RegisterActivity,
+                            "Registrasi gagal (kode ${response.code()})",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    binding.btnRegistrasi.isEnabled = true
+                    Toast.makeText(
+                        this@RegisterActivity,
+                        "Tidak dapat terhubung ke server",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
+    }
+
+    // Setelah berhasil tersimpan di Supabase: simpan juga ke RegisterPref (dipakai halaman Login)
+    private fun simpanLokalDanLanjut(nama: String, email: String, username: String, password: String) {
+        val registerPref = getSharedPreferences("RegisterPref", Context.MODE_PRIVATE)
+        val editor = registerPref.edit()
+        editor.putString("nama", nama)
+        editor.putString("email", email)
+        editor.putString("username", username)
+        editor.putString("password", password)
+        editor.apply()
+
+        Log.d("RegisterActivity", "Registrasi berhasil: $username ($email)")
+
+        // Tampilkan halaman informasi "Registrasi Berhasil"
+        val intent = Intent(this, RegisterSuccessActivity::class.java)
+        intent.putExtra("EXTRA_NAMA", nama)
+        startActivity(intent)
+        finish() // Tutup halaman registrasi supaya tidak bisa kembali ke form
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

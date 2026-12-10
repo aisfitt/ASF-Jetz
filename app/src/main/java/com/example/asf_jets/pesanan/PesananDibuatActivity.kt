@@ -28,17 +28,24 @@ class PesananDibuatActivity : AppCompatActivity() {
             insets
         }
 
-        val pesanan = PesananStore.cari(this, intent.getStringExtra(EXTRA_ID).orEmpty())
-        if (pesanan == null) {
+        // Data pesanan dikirim dari PemesananActivity lewat Intent
+        val id = intent.getStringExtra(EXTRA_ID).orEmpty()
+        val namaBibit = intent.getStringExtra(EXTRA_BIBIT).orEmpty()
+        val jumlah = intent.getIntExtra(EXTRA_JUMLAH, 0)
+        val total = intent.getLongExtra(EXTRA_TOTAL, 0L)
+        val penerima = intent.getStringExtra(EXTRA_PENERIMA).orEmpty()
+        val alamat = intent.getStringExtra(EXTRA_ALAMAT).orEmpty()
+
+        if (id.isEmpty()) {
             finish()
             return
         }
 
-        binding.tvIdPesanan.text = "No. Pesanan: ${pesanan.id}"
-        binding.tvRingkasan.text = "${pesanan.namaBibit}\n" +
-                "${pesanan.jumlah} bibit · ${DataBibit.formatRupiah(pesanan.total)}\n" +
-                "Penerima: ${pesanan.penerima}\n" +
-                "Alamat: ${pesanan.alamat}"
+        binding.tvIdPesanan.text = "No. Pesanan: $id"
+        binding.tvRingkasan.text = "$namaBibit\n" +
+                "$jumlah bibit · ${DataBibit.formatRupiah(total)}\n" +
+                "Penerima: $penerima\n" +
+                "Alamat: $alamat"
 
         binding.btnLihatStatus.setOnClickListener {
             startActivity(Intent(this, StatusPesananActivity::class.java))
@@ -63,5 +70,10 @@ class PesananDibuatActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ID = "extra_id"
+        const val EXTRA_BIBIT = "extra_bibit"
+        const val EXTRA_JUMLAH = "extra_jumlah"
+        const val EXTRA_TOTAL = "extra_total"
+        const val EXTRA_PENERIMA = "extra_penerima"
+        const val EXTRA_ALAMAT = "extra_alamat"
     }
 }
