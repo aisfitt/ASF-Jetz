@@ -122,5 +122,18 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnHapus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:padding="8dp"
+            android:text="Hapus Pesanan"
+            android:textColor="@color/error"
+            android:textSize="12sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,22 +1,33 @@
 package com.example.asf_jets.pesanan
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.asf_jets.BaseActivity
 import com.example.asf_jets.R
+import com.example.asf_jets.data.api.SupabaseApiClient
+import com.example.asf_jets.data.model.StatusRequest
+import com.example.asf_jets.data.model.keTampilan
 import com.example.asf_jets.databinding.ActivityStatusPesananBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class StatusPesananActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStatusPesananBinding
     private lateinit var statusAdapter: StatusAdapter
+
+    private val api = SupabaseApiClient.apiService
+    private var username = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,25 +50,120 @@ class StatusPesananActivity : AppCompatActivity() {
             setHomeAsUpIndicator(R.drawable.ic_back)
         }
 
-        val daftar = PesananStore.semua(this)
-        binding.tvKosong.visibility = if (daftar.isEmpty()) View.VISIBLE else View.GONE
+        username = getSharedPreferences("UserPref", Context.MODE_PRIVATE)
+            .getString("username", "") ?: ""
 
-        statusAdapter = StatusAdapter(daftar) { pesanan ->
-            if (pesanan.status == Pesanan.SELESAI) {
-                // Pesanan selesai -> buka tab Ulasan
-                val intent = Intent(this, BaseActivity::class.java)
-                intent.putExtra(BaseActivity.EXTRA_TAB, R.id.ulasan)
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                startActivity(intent)
-            } else {
-                // Simulasi perubahan status (belum ada backend)
-                val statusBaru = pesanan.status + 1
-                PesananStore.ubahStatus(this, pesanan.id, statusBaru)
-                statusAdapter.perbarui(pesanan.copy(status = statusBaru))
-            }
-        }
+        statusAdapter = StatusAdapter(
+            onAksi = { pesanan -> aksiPesanan(pesanan) },
+            onHapus = { pesanan -> konfirmasiHapus(pesanan) }
+        )
         binding.rvStatus.layoutManager = LinearLayoutManager(this)
         binding.rvStatus.adapter = statusAdapter
+
+        muatPesanan()
+    }
+
+    // === READ: ambil pesanan milik user yang login, terbaru di atas ===
+    private fun muatPesanan() {
+        lifecycleScope.launch {
+            try {
+                val hasil = api.getPesanan("eq.$username", "waktu.desc")
+                statusAdapter.isiData(hasil.map { keTampilan(it) })
+                perbaruiTampilanKosong()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@StatusPesananActivity,
+                    "Gagal memuat pesanan",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun aksiPesanan(pesanan: Pesanan) {
+        if (pesanan.status == Pesanan.SELESAI) {
+            // Pesanan selesai -> buka tab Ulasan
+            val intent = Intent(this, BaseActivity::class.java)
+            intent.putExtra(BaseActivity.EXTRA_TAB, R.id.ulasan)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(intent)
+        } else {
+            ubahStatus(pesanan)
+        }
+    }
+
+    // === UPDATE: naikkan status (simulasi, belum ada admin) ===
+    private fun ubahStatus(pesanan: Pesanan) {
+        val statusBaru = pesanan.status + 1
+        lifecycleScope.launch {
+            try {
+                val response = api.ubahStatusPesanan("eq.${pesanan.id}", StatusRequest(statusBaru))
+                if (response.isSuccessful) {
+                    statusAdapter.perbarui(pesanan.copy(status = statusBaru))
+                } else {
+                    Toast.makeText(
+                        this@StatusPesananActivity,
+                        "Gagal mengubah status (kode ${response.code()})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@StatusPesananActivity,
+                    "Tidak dapat terhubung ke server",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun konfirmasiHapus(pesanan: Pesanan) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hapus Pesanan")
+            .setMessage("Hapus pesanan ${pesanan.id}? Tindakan ini tidak bisa dibatalkan.")
+            .setPositiveButton("Ya") { dialog, _ ->
+                hapusPesanan(pesanan)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Batal") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    // === DELETE ===
+    private fun hapusPesanan(pesanan: Pesanan) {
+        lifecycleScope.launch {
+            try {
+                val response = api.hapusPesanan("eq.${pesanan.id}")
+                if (response.isSuccessful) {
+                    statusAdapter.hapus(pesanan.id)
+                    perbaruiTampilanKosong()
+                    Toast.makeText(
+                        this@StatusPesananActivity,
+                        "Pesanan dihapus",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        this@StatusPesananActivity,
+                        "Gagal menghapus (kode ${response.code()})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@StatusPesananActivity,
+                    "Tidak dapat terhubung ke server",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun perbaruiTampilanKosong() {
+        binding.tvKosong.visibility =
+            if (statusAdapter.itemCount == 0) View.VISIBLE else View.GONE
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
