@@ -154,13 +154,14 @@ class PemesananActivity : AppCompatActivity() {
                     ).show()
                 }
             } catch (e: Exception) {
-                binding.btnBuat.isEnabled = true
-                Toast.makeText(
-                    this@PemesananActivity,
-                    "Tidak dapat terhubung ke server",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            android.util.Log.e("Pemesanan", "Gagal kirim pesanan", e)
+            binding.btnBuat.isEnabled = true
+            Toast.makeText(
+                this@PemesananActivity,
+                "Error: ${e.javaClass.simpleName} - ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
         }
     }
 

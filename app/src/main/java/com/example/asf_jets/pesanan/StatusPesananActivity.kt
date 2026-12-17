@@ -20,6 +20,9 @@ import com.example.asf_jets.data.model.keTampilan
 import com.example.asf_jets.databinding.ActivityStatusPesananBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import android.view.Menu
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
 
 class StatusPesananActivity : AppCompatActivity() {
 
@@ -55,7 +58,8 @@ class StatusPesananActivity : AppCompatActivity() {
 
         statusAdapter = StatusAdapter(
             onAksi = { pesanan -> aksiPesanan(pesanan) },
-            onHapus = { pesanan -> konfirmasiHapus(pesanan) }
+            onHapus = { pesanan -> konfirmasiHapus(pesanan) },
+            onQr = { pesanan -> tampilkanQr(pesanan) }
         )
         binding.rvStatus.layoutManager = LinearLayoutManager(this)
         binding.rvStatus.adapter = statusAdapter
@@ -172,7 +176,49 @@ class StatusPesananActivity : AppCompatActivity() {
                 onBackPressedDispatcher.onBackPressed()
                 true
             }
+            R.id.action_scan -> {
+                scanLauncher.launch(Intent(this, ScanPesananActivity::class.java))
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    private val scanLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val id = result.data?.getStringExtra(ScanPesananActivity.EXTRA_HASIL).orEmpty()
+                tampilkanHasilScan(id)
+            }
+        }
+    private fun tampilkanHasilScan(id: String) {
+        val p = statusAdapter.cari(id)
+        val pesan = if (p == null) {
+            "Pesanan tidak ditemukan di akun ini"
+        } else {
+            "${p.id}\n${p.namaBibit}\n${p.jumlah} bibit\nStatus: ${Pesanan.labelStatus(p.status)}"
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hasil Scan")
+            .setMessage(pesan)
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    private fun tampilkanQr(pesanan: Pesanan) {
+        val gambar = ImageView(this).apply {
+            setImageBitmap(QrHelper.createQR(pesanan.id))
+            adjustViewBounds = true
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(pesanan.id)
+            .setView(gambar)
+            .setPositiveButton("Tutup", null)
+            .show()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.status_menu, menu)
+        return true
     }
 }

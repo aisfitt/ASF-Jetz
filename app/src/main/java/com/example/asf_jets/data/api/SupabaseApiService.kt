@@ -13,16 +13,12 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Query
 
-// Semua endpoint Supabase (REST API otomatis dari tabel).
-// Filter memakai format Supabase: ?id=eq.<nilai>
 interface SupabaseApiService {
 
-    // ===== TABEL users =====
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_WRITE)
     @POST("users")
     suspend fun registerUser(@Body user: UserModel): Response<Unit>
 
-    // ===== TABEL pesanan =====
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_WRITE)
     @POST("pesanan")
     suspend fun buatPesanan(@Body pesanan: PesananModel): Response<Unit>
@@ -45,7 +41,6 @@ interface SupabaseApiService {
     @DELETE("pesanan")
     suspend fun hapusPesanan(@Query("id") idFilter: String): Response<Unit>
 
-    // ===== TABEL ulasan =====
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_READ)
     @GET("ulasan")
     suspend fun getUlasan(@Query("order") urutan: String): List<UlasanModel>
