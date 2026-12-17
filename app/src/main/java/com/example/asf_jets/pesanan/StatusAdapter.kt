@@ -14,7 +14,8 @@ import java.util.Locale
 
 class StatusAdapter(
     private val onAksi: (Pesanan) -> Unit,
-    private val onHapus: (Pesanan) -> Unit
+    private val onHapus: (Pesanan) -> Unit,
+    private val onQr: (Pesanan) -> Unit
 ) : RecyclerView.Adapter<StatusAdapter.StatusViewHolder>() {
 
     private val daftar = mutableListOf<Pesanan>()
@@ -76,6 +77,7 @@ class StatusAdapter(
             }
             btnAksi.setOnClickListener { onAksi(p) }
             btnHapus.setOnClickListener { onHapus(p) }
+            btnQr.setOnClickListener { onQr(p) }
         }
     }
 
@@ -105,4 +107,6 @@ class StatusAdapter(
             notifyItemRemoved(index)
         }
     }
+
+    fun cari(id: String): Pesanan? = daftar.firstOrNull { it.id == id }
 }
