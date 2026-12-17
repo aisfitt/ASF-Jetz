@@ -97,7 +97,6 @@ class RegisterActivity : AppCompatActivity() {
                     val response = SupabaseApiClient.apiService.registerUser(
                         UserModel(nama, email, username, password)
                     )
-
                     if (response.isSuccessful) {
                         simpanLokalDanLanjut(nama, email, username, password)
                     } else if (response.code() == 409) {

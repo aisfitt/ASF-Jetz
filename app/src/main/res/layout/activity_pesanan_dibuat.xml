@@ -48,6 +48,13 @@
             android:textColor="@color/secondary"
             android:textSize="13sp" />
 
+        <ImageView
+            android:id="@+id/ivQrCode"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_marginTop="12dp"
+            android:scaleType="fitCenter" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
