@@ -42,6 +42,7 @@ class PesananDibuatActivity : AppCompatActivity() {
         }
 
         binding.tvIdPesanan.text = "No. Pesanan: $id"
+        binding.ivQrCode.setImageBitmap(QrHelper.createQR(id))
         binding.tvRingkasan.text = "$namaBibit\n" +
                 "$jumlah bibit · ${DataBibit.formatRupiah(total)}\n" +
                 "Penerima: $penerima\n" +

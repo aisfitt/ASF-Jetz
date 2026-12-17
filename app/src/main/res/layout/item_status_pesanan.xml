@@ -124,6 +124,19 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/btnQr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="?attr/selectableItemBackground"
+            android:fontFamily="@font/poppins_medium"
+            android:gravity="center"
+            android:padding="8dp"
+            android:text="Tampilkan QR"
+            android:textColor="@color/primary"
+            android:textSize="12sp" />
+
+        <TextView
             android:id="@+id/btnHapus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
