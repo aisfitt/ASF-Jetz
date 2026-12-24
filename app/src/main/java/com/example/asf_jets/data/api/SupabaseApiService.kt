@@ -1,5 +1,6 @@
 package com.example.asf_jets.data.api
 
+import com.example.asf_jets.data.model.BibitModel
 import com.example.asf_jets.data.model.PesananModel
 import com.example.asf_jets.data.model.StatusRequest
 import com.example.asf_jets.data.model.UlasanModel
@@ -18,6 +19,12 @@ interface SupabaseApiService {
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_WRITE)
     @POST("users")
     suspend fun registerUser(@Body user: UserModel): Response<Unit>
+
+    @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_READ)
+    @GET("users")
+    suspend fun getUserByUsername(
+        @Query("username") username: String
+    ): List<UserModel>
 
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_WRITE)
     @POST("pesanan")
@@ -59,4 +66,8 @@ interface SupabaseApiService {
     @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_WRITE)
     @DELETE("ulasan")
     suspend fun hapusUlasan(@Query("id") idFilter: String): Response<Unit>
+
+    @Headers(SupabaseConfig.H_KEY, SupabaseConfig.H_READ)
+    @GET("bibit")
+    suspend fun getBibit(@Query("order") urutan: String): List<BibitModel>
 }

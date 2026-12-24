@@ -1,24 +1,44 @@
 package com.example.asf_jets.katalog
 
+import com.example.asf_jets.data.api.SupabaseApiClient
+import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
 object DataBibit {
 
-    val semua = listOf(
-        Bibit("Bibit Sawit DxP Simalungun", "DxP Simalungun (PPKS)", "10-12 Bulan", "Rp 50.000", 1200, unggulan = true),
-        Bibit("Bibit Sawit DxP PPKS 540", "DxP PPKS 540 (PPKS)", "10-12 Bulan", "Rp 50.000", 1000, unggulan = true),
-        Bibit("Bibit Sawit DxP Yangambi", "DxP Yangambi (PPKS)", "10-12 Bulan", "Rp 50.000", 800),
-        Bibit("Bibit Sawit DxP Socfindo", "DxP Socfindo", "10-12 Bulan", "Rp 50.000", 900),
-        Bibit("Bibit Sawit DxP Lonsum", "DxP Lonsum", "10-12 Bulan", "Rp 50.000", 700),
-        Bibit("Bibit Sawit DxP Dami Mas", "DxP Dami Mas", "10-12 Bulan", "Rp 50.000", 600)
-    )
+    // Salinan data terakhir dari Supabase (dipakai Detail Bibit dan Pemesanan)
+    var semua: List<Bibit> = emptyList()
+        private set
+
+    // Ambil data dari Supabase. Mengembalikan true kalau berhasil.
+    suspend fun muat(): Boolean {
+        return try {
+            val hasil = SupabaseApiClient.apiService.getBibit("nama.asc")
+            semua = hasil.map {
+                Bibit(
+                    nama = it.nama,
+                    varietas = it.varietas,
+                    umur = it.umur,
+                    harga = formatRupiah(it.harga),
+                    stok = it.stok,
+                    gambar = it.gambar,
+                    unggulan = it.unggulan
+                )
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     fun cariByNama(nama: String): Bibit? = semua.firstOrNull { it.nama == nama }
 
-    // "Rp 25.000" -> 25000
+    // "Rp 50.000" -> 50000
     fun hargaAngka(bibit: Bibit): Long = bibit.harga.filter { it.isDigit() }.toLong()
 
-    // 25000 -> "Rp 25.000"
+    // 50000 -> "Rp 50.000"
     fun formatRupiah(angka: Long): String =
         "Rp " + String.format(Locale.forLanguageTag("id-ID"), "%,d", angka)
 }

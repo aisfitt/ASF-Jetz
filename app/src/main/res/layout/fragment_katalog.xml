@@ -17,7 +17,8 @@
         app:titleTextColor="@android:color/white"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:titleTextAppearance="@style/JudulToolbar"/>
 
     <HorizontalScrollView
         android:id="@+id/scrollChip"

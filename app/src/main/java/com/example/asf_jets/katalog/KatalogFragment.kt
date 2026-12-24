@@ -8,14 +8,18 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import com.example.asf_jets.R
 import com.example.asf_jets.databinding.FragmentKatalogBinding
-import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
+import kotlinx.coroutines.launch
 
 class KatalogFragment : Fragment() {
 
@@ -45,8 +49,9 @@ class KatalogFragment : Fragment() {
             title = "Katalog Bibit"
         }
 
-        // 1. Pasang LayoutManager dan Adapter ke RecyclerView (data dari DataBibit)
-        bibitAdapter = BibitAdapter(DataBibit.semua) { bibit ->
+        // 1. Pasang LayoutManager (grid 2 kolom) dan Adapter ke RecyclerView
+        //    Daftar awal kosong, diisi setelah data selesai diunduh dari Supabase
+        bibitAdapter = BibitAdapter(emptyList()) { bibit ->
             Log.d("KatalogFragment", "Kartu bibit dipilih: ${bibit.nama}")
             val intent = Intent(requireContext(), DetailBibitActivity::class.java)
             intent.putExtra(DetailBibitActivity.EXTRA_NAMA, bibit.nama)
@@ -57,6 +62,7 @@ class KatalogFragment : Fragment() {
 
         // 2. Tampilkan "tidak ditemukan" bila hasil filter kosong
         bibitAdapter.onHasilFilter = { jumlah ->
+            _binding?.tvKosong?.text = "Bibit tidak ditemukan"
             _binding?.tvKosong?.visibility = if (jumlah == 0) View.VISIBLE else View.GONE
         }
 
@@ -68,6 +74,17 @@ class KatalogFragment : Fragment() {
                 if (idDipilih == R.id.chipSemua) "" else chip.text.toString()
             )
         }
+
+        // 4. Ambil data bibit dari Supabase
+        viewLifecycleOwner.lifecycleScope.launch {
+            val berhasil = DataBibit.muat()
+            if (berhasil) {
+                bibitAdapter.isiData(DataBibit.semua)
+            } else {
+                binding.tvKosong.text = "Gagal memuat bibit. Periksa koneksi internet."
+                binding.tvKosong.visibility = View.VISIBLE
+            }
+        }
     }
 
     // Membuat menu pencarian di Toolbar (sama seperti onCreateOptionsMenu di Activity)
@@ -75,7 +92,14 @@ class KatalogFragment : Fragment() {
         inflater.inflate(R.menu.menu_katalog, menu)
 
         val searchView = menu.findItem(R.id.action_cari_bibit).actionView as SearchView
-        searchView.queryHint = "Cari bibit (ex: PPKS, 6 Bulan)"
+        searchView.queryHint = "Cari bibit..."
+
+        // Kolom cari memakai font Poppins dan warna palet
+        val kolomCari = searchView.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)
+        kolomCari.typeface = ResourcesCompat.getFont(requireContext(), R.font.poppins_regular)
+        kolomCari.textSize = 14f
+        kolomCari.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+        kolomCari.setHintTextColor(ContextCompat.getColor(requireContext(), R.color.primary_shade_3))
 
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {

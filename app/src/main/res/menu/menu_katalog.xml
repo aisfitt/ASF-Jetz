@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_cari_bibit"
-        android:icon="@drawable/ic_search_putih"
+        android:icon="@drawable/ic_cari_bulat"
         android:title="Cari bibit"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />

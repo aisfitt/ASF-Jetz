@@ -6,5 +6,6 @@ data class Bibit(
     val umur: String,
     val harga: String,
     val stok: Int,
+    val gambar: String? = null,
     val unggulan: Boolean = false
 )

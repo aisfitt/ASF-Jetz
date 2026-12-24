@@ -7,9 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.asf_jets.R
 import com.example.asf_jets.databinding.ActivityDetailBibitBinding
 import com.example.asf_jets.pesanan.PemesananActivity
+import kotlinx.coroutines.launch
+import java.util.Locale
 
 class DetailBibitActivity : AppCompatActivity() {
 
@@ -42,11 +45,28 @@ class DetailBibitActivity : AppCompatActivity() {
             return
         }
 
+        binding.ivBibit.muatGambarBibit(bibit, paddingDp = 48)
         binding.tvNama.text = bibit.nama
+        lifecycleScope.launch {
+            try {
+                val u = com.example.asf_jets.data.api.SupabaseApiClient.apiService
+                    .getUlasan("created_at.desc").filter { it.nama_bibit == bibit.nama }
+                binding.tvRating.text = if (u.isEmpty()) "Belum ada ulasan" else
+                    "★ %.1f · %d ulasan · Lihat semua".format(u.map { it.rating }.average(), u.size)
+            } catch (e: Exception) {
+                binding.tvRating.text = ""
+            }
+        }
+        binding.tvRating.setOnClickListener {
+            startActivity(
+                Intent(this, com.example.asf_jets.ulasan.UlasanActivity::class.java)
+                    .putExtra("extra_nama_bibit", bibit.nama)
+            )
+        }
         binding.tvVarietas.text = bibit.varietas
         binding.tvUmur.text = bibit.umur
-        binding.tvHarga.text = "${bibit.harga} / bibit"
-        binding.tvStok.text = "Stok: ${bibit.stok} bibit"
+        binding.tvHarga.text = bibit.harga
+        binding.tvStok.text = "${String.format(Locale.forLanguageTag("id-ID"), "%,d", bibit.stok)} bibit"
         binding.tvDeskripsi.text = buatDeskripsi(bibit)
 
         binding.btnPesan.setOnClickListener {
