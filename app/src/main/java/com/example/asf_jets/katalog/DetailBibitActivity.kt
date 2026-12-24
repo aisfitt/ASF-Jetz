@@ -85,6 +85,18 @@ class DetailBibitActivity : AppCompatActivity() {
                 "Status pesanan dapat dipantau di menu Pesanan."
     }
 
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            DataBibit.muat()
+            val b = DataBibit.cariByNama(intent.getStringExtra(EXTRA_NAMA).orEmpty()) ?: return@launch
+            binding.tvStok.text = "${String.format(Locale.forLanguageTag("id-ID"), "%,d", b.stok)} bibit"
+            binding.tvDeskripsi.text = buatDeskripsi(b)
+            binding.btnPesan.isEnabled = b.stok > 0
+            binding.btnPesan.text = if (b.stok > 0) "Pesan Sekarang" else "Stok Habis"
+        }
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {

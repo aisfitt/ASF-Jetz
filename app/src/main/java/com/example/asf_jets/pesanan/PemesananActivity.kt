@@ -147,9 +147,10 @@ class PemesananActivity : AppCompatActivity() {
                     finish()
                 } else {
                     binding.btnBuat.isEnabled = true
+                    val stokKurang = response.errorBody()?.string()?.contains("STOK_KURANG") == true
                     Toast.makeText(
                         this@PemesananActivity,
-                        "Gagal membuat pesanan (kode ${response.code()})",
+                        if (stokKurang) "Stok tidak cukup" else "Gagal membuat pesanan (kode ${response.code()})",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
