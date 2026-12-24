@@ -2,8 +2,13 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_scan"
+        android:icon="@drawable/ic_scan_putih"
+        android:title="Scan QR"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/action_tutorial"
-        android:icon="@drawable/ic_info"
-        android:title="Info"
-        app:showAsAction="ifRoom" />
+        android:icon="@drawable/ic_info_putih"
+        android:title="Alur pemesanan"
+        app:showAsAction="always" />
 </menu>

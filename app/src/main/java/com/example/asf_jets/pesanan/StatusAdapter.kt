@@ -2,12 +2,15 @@ package com.example.asf_jets.pesanan
 
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.asf_jets.R
 import com.example.asf_jets.databinding.ItemStatusPesananBinding
+import com.example.asf_jets.katalog.Bibit
 import com.example.asf_jets.katalog.DataBibit
+import com.example.asf_jets.katalog.muatGambarBibit
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -19,16 +22,14 @@ class StatusAdapter(
 ) : RecyclerView.Adapter<StatusAdapter.StatusViewHolder>() {
 
     private val daftar = mutableListOf<Pesanan>()
+    var sudahDiulas: Set<String> = emptySet()
 
     class StatusViewHolder(val binding: ItemStatusPesananBinding) :
         RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StatusViewHolder {
-        val binding = ItemStatusPesananBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return StatusViewHolder(binding)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = StatusViewHolder(
+        ItemStatusPesananBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+    )
 
     override fun onBindViewHolder(holder: StatusViewHolder, position: Int) {
         val p = daftar[position]
@@ -40,16 +41,19 @@ class StatusAdapter(
             tvNamaBibit.text = p.namaBibit
             tvDetail.text = "${p.jumlah} bibit · ${DataBibit.formatRupiah(p.total)}"
             tvWaktu.text = format.format(Date(p.waktu))
+            ivFoto.muatGambarBibit(
+                DataBibit.cariByNama(p.namaBibit) ?: Bibit(p.namaBibit, "", "", "", 0),
+                paddingDp = 10
+            )
 
-            // Chip status: warna sesuai tahap
             tvStatus.text = Pesanan.labelStatus(p.status)
-            val warnaChip = when (p.status) {
+            val warna = when (p.status) {
                 Pesanan.DIPROSES -> R.color.warning
                 Pesanan.DIKIRIM -> R.color.info
                 else -> R.color.success
             }
             (tvStatus.background.mutate() as GradientDrawable)
-                .setColor(ContextCompat.getColor(ctx, warnaChip))
+                .setColor(ContextCompat.getColor(ctx, warna))
             tvStatus.setTextColor(
                 ContextCompat.getColor(
                     ctx,
@@ -57,7 +61,6 @@ class StatusAdapter(
                 )
             )
 
-            // Progress 3 tahap
             val aktif = ContextCompat.getColor(ctx, R.color.primary_shade_2)
             val mati = ContextCompat.getColor(ctx, R.color.disabled)
             vProg1.setBackgroundColor(aktif)
@@ -69,44 +72,38 @@ class StatusAdapter(
                 Pesanan.DIKIRIM -> "Bibit sedang dalam pengiriman"
                 else -> "Pesanan selesai. Terima kasih!"
             }
+            // Tombol aksi hanya tersedia untuk pesanan yang sudah dikirim atau selesai.
+            btnAksi.visibility = when (p.status) {
+                Pesanan.DIKIRIM -> View.VISIBLE
+                Pesanan.SELESAI -> View.VISIBLE
+                else -> View.GONE
+            }
 
             btnAksi.text = when (p.status) {
-                Pesanan.DIPROSES -> "Simulasi: Kirim Pesanan"
-                Pesanan.DIKIRIM -> "Simulasi: Tandai Selesai"
-                else -> "Beri Ulasan"
+                Pesanan.DIKIRIM -> "Pesanan Diterima"
+                Pesanan.SELESAI -> {
+                    if (p.id in sudahDiulas) "Lihat Ulasan"
+                    else "Beri Ulasan"
+                }
+                else -> ""
             }
+
+            btnHapus.text = if (p.status == Pesanan.DIPROSES) "Batalkan" else "Hapus"
+            btnAksi.setOnClickListener { onAksi(p) }
+            btnHapus.setOnClickListener { onHapus(p) }
+            btnQr.setOnClickListener { onQr(p) }
+            btnHapus.text = if (p.status == Pesanan.DIPROSES) "Batalkan" else "Hapus"
             btnAksi.setOnClickListener { onAksi(p) }
             btnHapus.setOnClickListener { onHapus(p) }
             btnQr.setOnClickListener { onQr(p) }
         }
     }
 
-    override fun getItemCount(): Int = daftar.size
+    override fun getItemCount() = daftar.size
 
-    // Mengisi seluruh daftar (hasil GET dari Supabase)
     fun isiData(data: List<Pesanan>) {
         daftar.clear()
         daftar.addAll(data)
         notifyDataSetChanged()
     }
-
-    // Ganti satu item setelah status berubah
-    fun perbarui(baru: Pesanan) {
-        val index = daftar.indexOfFirst { it.id == baru.id }
-        if (index >= 0) {
-            daftar[index] = baru
-            notifyItemChanged(index)
-        }
-    }
-
-    // Hapus satu item setelah berhasil dihapus di server
-    fun hapus(id: String) {
-        val index = daftar.indexOfFirst { it.id == id }
-        if (index >= 0) {
-            daftar.removeAt(index)
-            notifyItemRemoved(index)
-        }
-    }
-
-    fun cari(id: String): Pesanan? = daftar.firstOrNull { it.id == id }
 }

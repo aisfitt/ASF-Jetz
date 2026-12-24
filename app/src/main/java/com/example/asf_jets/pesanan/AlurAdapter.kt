@@ -35,6 +35,8 @@ class AlurAdapter(
         binding.tvJudul.text = item.judul
         binding.tvDeskripsi.text = item.deskripsi
 
+        binding.vGaris.visibility = if (position == count - 1) View.INVISIBLE else View.VISIBLE
+
         return binding.root
     }
 }
