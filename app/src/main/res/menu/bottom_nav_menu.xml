@@ -7,7 +7,7 @@
 
     <item
         android:id="@+id/katalog"
-        android:icon="@drawable/ic_catalog"
+        android:icon="@drawable/ic_catalog_hitam"
         android:title="@string/nav_katalog" />
 
     <item

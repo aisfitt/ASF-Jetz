@@ -54,7 +54,7 @@ class InfoPerusahaanActivity : AppCompatActivity() {
                 }
                 1 -> {
                     tab.text = "Visi & Misi"
-                    tab.icon = ContextCompat.getDrawable(this, R.drawable.ic_catalog_hitam)
+                    tab.icon = ContextCompat.getDrawable(this, R.drawable.ic_catalog)
                     // Tambah Badge dengan nomor (jumlah misi)
                     val badge = tab.getOrCreateBadge()
                     badge.isVisible = true
