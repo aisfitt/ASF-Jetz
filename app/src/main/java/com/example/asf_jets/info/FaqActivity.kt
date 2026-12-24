@@ -43,13 +43,13 @@ class FaqActivity : AppCompatActivity() {
             ),
             Faq(
                 "Bagaimana memantau status pesanan?",
-                "Buka menu Pesanan lalu pilih Status Pesanan, atau tekan Lihat Status di Home. " +
+                "Buka menu Pesanan, atau tekan Lihat Status di Home. " +
                         "Tahapnya: Diproses, Dikirim, lalu Selesai."
             ),
             Faq(
                 "Bagaimana memberi ulasan?",
-                "Setelah pesanan berstatus Selesai, tekan Beri Ulasan atau buka menu Ulasan, " +
-                        "lalu isi rating dan komentar."
+                "Setelah pesanan berstatus Selesai, buka menu Pesanan, " +
+                        "lalu tekan Beri Ulasan."
             ),
             Faq(
                 "Bagaimana menghubungi Berkah Palma?",
