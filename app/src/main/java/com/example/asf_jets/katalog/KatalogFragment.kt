@@ -14,6 +14,8 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.asf_jets.R
 import com.example.asf_jets.databinding.FragmentKatalogBinding
+import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.material.chip.Chip
 
 class KatalogFragment : Fragment() {
 
@@ -45,17 +47,26 @@ class KatalogFragment : Fragment() {
 
         // 1. Pasang LayoutManager dan Adapter ke RecyclerView (data dari DataBibit)
         bibitAdapter = BibitAdapter(DataBibit.semua) { bibit ->
-            Log.d("KatalogFragment", "Tombol Pesan ditekan: ${bibit.nama}")
+            Log.d("KatalogFragment", "Kartu bibit dipilih: ${bibit.nama}")
             val intent = Intent(requireContext(), DetailBibitActivity::class.java)
             intent.putExtra(DetailBibitActivity.EXTRA_NAMA, bibit.nama)
             startActivity(intent)
         }
-        binding.rvBibit.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvBibit.layoutManager = GridLayoutManager(requireContext(), 2)
         binding.rvBibit.adapter = bibitAdapter
 
         // 2. Tampilkan "tidak ditemukan" bila hasil filter kosong
         bibitAdapter.onHasilFilter = { jumlah ->
             _binding?.tvKosong?.visibility = if (jumlah == 0) View.VISIBLE else View.GONE
+        }
+
+        // 3. Chip filter varietas
+        binding.chipGroupVarietas.setOnCheckedStateChangeListener { group, checkedIds ->
+            val idDipilih = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val chip = group.findViewById<Chip>(idDipilih)
+            bibitAdapter.filterVarietas(
+                if (idDipilih == R.id.chipSemua) "" else chip.text.toString()
+            )
         }
     }
 

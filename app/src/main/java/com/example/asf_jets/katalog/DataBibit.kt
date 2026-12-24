@@ -5,12 +5,12 @@ import java.util.Locale
 object DataBibit {
 
     val semua = listOf(
-        Bibit("Bibit Sawit PPKS 6 Bulan", "PPKS", "6 Bulan", "Rp 25.000", 150),
-        Bibit("Bibit Sawit PPKS 9 Bulan", "PPKS", "9 Bulan", "Rp 35.000", 80),
-        Bibit("Bibit Sawit Yangambi 3 Bulan", "Yangambi", "3 Bulan", "Rp 18.000", 200),
-        Bibit("Bibit Sawit Yangambi 6 Bulan", "Yangambi", "6 Bulan", "Rp 26.000", 120),
-        Bibit("Bibit Sawit Socfindo 6 Bulan", "Socfindo", "6 Bulan", "Rp 28.000", 90),
-        Bibit("Bibit Sawit Socfindo 12 Bulan", "Socfindo", "12 Bulan", "Rp 45.000", 40)
+        Bibit("Bibit Sawit DxP Simalungun", "DxP Simalungun (PPKS)", "10-12 Bulan", "Rp 50.000", 1200, unggulan = true),
+        Bibit("Bibit Sawit DxP PPKS 540", "DxP PPKS 540 (PPKS)", "10-12 Bulan", "Rp 50.000", 1000, unggulan = true),
+        Bibit("Bibit Sawit DxP Yangambi", "DxP Yangambi (PPKS)", "10-12 Bulan", "Rp 50.000", 800),
+        Bibit("Bibit Sawit DxP Socfindo", "DxP Socfindo", "10-12 Bulan", "Rp 50.000", 900),
+        Bibit("Bibit Sawit DxP Lonsum", "DxP Lonsum", "10-12 Bulan", "Rp 50.000", 700),
+        Bibit("Bibit Sawit DxP Dami Mas", "DxP Dami Mas", "10-12 Bulan", "Rp 50.000", 600)
     )
 
     fun cariByNama(nama: String): Bibit? = semua.firstOrNull { it.nama == nama }
