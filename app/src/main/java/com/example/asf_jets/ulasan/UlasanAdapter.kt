@@ -39,6 +39,11 @@ class UlasanAdapter(
         holder.binding.llAksi.visibility = if (milikSendiri) View.VISIBLE else View.GONE
         holder.binding.btnUbah.setOnClickListener { onUbah(ulasan) }
         holder.binding.btnHapus.setOnClickListener { onHapus(ulasan) }
+
+        holder.binding.tvAvatar.text = ulasan.nama.take(1).uppercase()
+        val nilai = String.format(java.util.Locale.forLanguageTag("id-ID"), "%.1f", ulasan.rating)
+        holder.binding.tvBibit.text =
+            listOfNotNull("★ $nilai", ulasan.nama_bibit).joinToString(" · ")
     }
 
     // Jumlah item

@@ -1,8 +1,8 @@
 package com.example.asf_jets.ulasan
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,181 +11,114 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.asf_jets.R
 import com.example.asf_jets.data.api.SupabaseApiClient
 import com.example.asf_jets.data.model.UlasanModel
 import com.example.asf_jets.databinding.FragmentUlasanBinding
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class UlasanFragment : Fragment() {
 
     private var _binding: FragmentUlasanBinding? = null
     private val binding get() = _binding!!
-
     private lateinit var ulasanAdapter: UlasanAdapter
-
     private val api = SupabaseApiClient.apiService
-    private var username = ""
-
-    // null = mode tambah, berisi = sedang mengubah ulasan tersebut
-    private var sedangDiubah: UlasanModel? = null
+    private var semuaUlasan: List<UlasanModel> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentUlasanBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         (requireActivity() as AppCompatActivity).setSupportActionBar(binding.toolbar)
-        (requireActivity() as AppCompatActivity).supportActionBar?.apply {
-            title = "Ulasan"
-        }
+        (requireActivity() as AppCompatActivity).supportActionBar?.title = "Ulasan Customer"
 
-        // Nama ulasan diambil dari username yang disimpan saat login
-        val sharedPref = requireContext().getSharedPreferences("UserPref", Context.MODE_PRIVATE)
-        username = sharedPref.getString("username", "Pengguna") ?: "Pengguna"
-
-        // Daftar ulasan: adapter + RecyclerView
-        ulasanAdapter = UlasanAdapter(
-            usernameSaatIni = username,
-            onUbah = { ulasan -> mulaiUbah(ulasan) },
-            onHapus = { ulasan -> konfirmasiHapus(ulasan) }
-        )
+        val username = requireContext()
+            .getSharedPreferences("UserPref", Context.MODE_PRIVATE)
+            .getString("username", "") ?: ""
+        ulasanAdapter = UlasanAdapter(username, { ubah(it) }, { konfirmasiHapus(it) })
         binding.rvUlasan.layoutManager = LinearLayoutManager(requireContext())
         binding.rvUlasan.adapter = ulasanAdapter
 
-        // Tombol kirim: tambah ulasan baru atau simpan perubahan
-        binding.btnKirimUlasan.setOnClickListener {
-            // baca jumlah bintang dan rating yang dipilih pengguna
-            val totStar = binding.ratingBar.numStars
-            val getRating = binding.ratingBar.rating
-            val komentar = binding.etUlasan.text.toString().trim()
+        binding.chipGroupUlasan.setOnCheckedStateChangeListener { _, _ -> tampilkan() }
+    }
 
-            // Validasi
-            if (getRating == 0f) {
-                Toast.makeText(requireContext(), "Pilih rating terlebih dahulu", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (komentar.isEmpty()) {
-                binding.etUlasan.error = "Ulasan tidak boleh kosong!"
-                return@setOnClickListener
-            }
-
-            Log.d("UlasanFragment", "Rating: $getRating/$totStar, Ulasan: $komentar")
-            simpanUlasan(getRating, komentar)
-        }
-
+    override fun onResume() {
+        super.onResume()
         muatUlasan()
     }
 
-    // === READ: ambil semua ulasan, terbaru di atas ===
     private fun muatUlasan() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val hasil = api.getUlasan("created_at.desc")
-                ulasanAdapter.isiData(hasil)
-                perbaruiTampilanKosong()
+                semuaUlasan = api.getUlasan("created_at.desc")
+                tampilkan()
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Gagal memuat ulasan", Toast.LENGTH_SHORT).show()
+                pesan("Gagal memuat ulasan")
             }
         }
     }
 
-    // === CREATE atau UPDATE ===
-    private fun simpanUlasan(rating: Float, komentar: String) {
-        val diubah = sedangDiubah
-        binding.btnKirimUlasan.isEnabled = false // cegah klik dua kali
+    // Saring sesuai chip, lalu hitung ulang rata-rata dan jumlahnya
+    private fun tampilkan() {
+        val b = _binding ?: return
+        val idChip = b.chipGroupUlasan.checkedChipId
+        val varietas = if (idChip == View.NO_ID || idChip == R.id.chipSemua) ""
+        else b.chipGroupUlasan.findViewById<Chip>(idChip).text.toString()
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val ulasan = UlasanModel(nama = username, rating = rating, komentar = komentar)
-                val response = if (diubah == null) {
-                    api.tambahUlasan(ulasan)
-                } else {
-                    api.ubahUlasan("eq.${diubah.id}", ulasan)
-                }
+        val hasil = semuaUlasan.filter {
+            varietas.isEmpty() || it.nama_bibit.orEmpty().contains(varietas, ignoreCase = true)
+        }
+        ulasanAdapter.isiData(hasil)
 
-                if (response.isSuccessful) {
-                    Toast.makeText(
-                        requireContext(),
-                        if (diubah == null) "Ulasan terkirim" else "Ulasan diperbarui",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    kosongkanForm()
-                    muatUlasan()
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "Gagal menyimpan (kode ${response.code()})",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Tidak dapat terhubung ke server", Toast.LENGTH_SHORT).show()
-            }
-            _binding?.btnKirimUlasan?.isEnabled = true
+        val rata = ulasanAdapter.hitungRataRata()
+        b.tvRata.text = String.format(Locale.forLanguageTag("id-ID"), "%.1f", rata)
+        b.rbRata.rating = rata
+        b.tvJumlah.text = when {
+            hasil.isNotEmpty() -> "${hasil.size} ulasan pembeli"
+            varietas.isEmpty() -> "Belum ada ulasan"
+            else -> "Belum ada ulasan untuk $varietas"
         }
     }
 
-    // Isi form dengan data lama, lalu ganti ke mode ubah
-    private fun mulaiUbah(ulasan: UlasanModel) {
-        sedangDiubah = ulasan
-        binding.ratingBar.rating = ulasan.rating
-        binding.etUlasan.setText(ulasan.komentar)
-        binding.btnKirimUlasan.text = "Simpan Perubahan"
+    private fun ubah(u: UlasanModel) {
+        startActivity(
+            Intent(requireContext(), TulisUlasanActivity::class.java)
+                .putExtra(TulisUlasanActivity.EXTRA_ID_PESANAN, u.pesanan_id)
+                .putExtra(TulisUlasanActivity.EXTRA_NAMA_BIBIT, u.nama_bibit)
+                .putExtra(TulisUlasanActivity.EXTRA_ID_ULASAN, u.id ?: -1L)
+                .putExtra(TulisUlasanActivity.EXTRA_RATING, u.rating)
+                .putExtra(TulisUlasanActivity.EXTRA_KOMENTAR, u.komentar)
+        )
     }
 
-    private fun konfirmasiHapus(ulasan: UlasanModel) {
+    private fun konfirmasiHapus(u: UlasanModel) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Hapus Ulasan")
-            .setMessage("Apakah kamu yakin ingin menghapus ulasan ini?")
-            .setPositiveButton("Ya") { dialog, _ ->
-                hapusUlasan(ulasan)
-                dialog.dismiss()
+            .setMessage("Yakin ingin menghapus ulasan ini?")
+            .setPositiveButton("Ya") { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        if (api.hapusUlasan("eq.${u.id}").isSuccessful) muatUlasan()
+                    } catch (e: Exception) {
+                        pesan("Gagal menghapus")
+                    }
+                }
             }
-            .setNegativeButton("Batal") { dialog, _ ->
-                dialog.dismiss()
-            }
+            .setNegativeButton("Batal", null)
             .show()
     }
 
-    // === DELETE ===
-    private fun hapusUlasan(ulasan: UlasanModel) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val response = api.hapusUlasan("eq.${ulasan.id}")
-                if (response.isSuccessful) {
-                    Toast.makeText(requireContext(), "Ulasan dihapus", Toast.LENGTH_SHORT).show()
-                    muatUlasan()
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "Gagal menghapus (kode ${response.code()})",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Tidak dapat terhubung ke server", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    // Kembalikan form ke mode tambah
-    private fun kosongkanForm() {
-        sedangDiubah = null
-        binding.etUlasan.setText("")
-        binding.ratingBar.rating = 0f
-        binding.btnKirimUlasan.text = "Kirim Ulasan"
-    }
-
-    private fun perbaruiTampilanKosong() {
-        binding.tvKosong.visibility =
-            if (ulasanAdapter.itemCount == 0) View.VISIBLE else View.GONE
+    private fun pesan(teks: String) {
+        context?.let { Toast.makeText(it, teks, Toast.LENGTH_SHORT).show() }
     }
 
     override fun onDestroyView() {

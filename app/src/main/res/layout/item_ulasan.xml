@@ -1,34 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/warm_ivory"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp">
+    android:orientation="horizontal"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="12dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/tvAvatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_circle_primary"
+        android:fontFamily="@font/poppins_bold"
+        android:gravity="center"
+        android:textColor="@color/white" />
+
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/tvNama"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:ellipsize="end"
             android:fontFamily="@font/poppins_bold"
-            android:maxLines="1"
-            android:text="Nama"
             android:textColor="@color/primary"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toStartOf="@id/ratingItem"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:textSize="13sp" />
 
         <RatingBar
             android:id="@+id/ratingItem"
@@ -37,42 +37,39 @@
             android:layout_height="wrap_content"
             android:isIndicator="true"
             android:numStars="5"
-            android:progressBackgroundTint="#D9D9D9"
             android:progressTint="@color/muted_gold"
             android:secondaryProgressTint="@color/muted_gold"
-            android:stepSize="0.5"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:stepSize="0.1"/>
+
+        <TextView
+            android:id="@+id/tvBibit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_regular"
+            android:textColor="@color/secondary"
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/tvKomentar"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="@font/poppins_regular"
-            android:lineSpacingExtra="2dp"
-            android:text="Komentar"
             android:textColor="@color/primary_shade_1"
-            android:textSize="13sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvNama" />
+            android:textSize="13sp" />
+
         <LinearLayout
             android:id="@+id/llAksi"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvKomentar">
+            android:layout_height="wrap_content">
 
             <TextView
                 android:id="@+id/btnUbah"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
                 android:fontFamily="@font/poppins_medium"
-                android:padding="8dp"
+                android:paddingVertical="8dp"
+                android:paddingEnd="16dp"
                 android:text="Ubah"
                 android:textColor="@color/primary_shade_2"
                 android:textSize="12sp" />
@@ -81,12 +78,11 @@
                 android:id="@+id/btnHapus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
                 android:fontFamily="@font/poppins_medium"
-                android:padding="8dp"
+                android:paddingVertical="8dp"
                 android:text="Hapus"
                 android:textColor="@color/error"
                 android:textSize="12sp" />
         </LinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</LinearLayout>
