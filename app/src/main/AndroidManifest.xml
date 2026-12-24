@@ -98,6 +98,9 @@
         <activity
             android:name=".pofile.ProyekActivity"
             android:exported="false" />
+        <activity
+            android:name=".info.FaqActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
