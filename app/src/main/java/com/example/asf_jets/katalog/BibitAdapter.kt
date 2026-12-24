@@ -6,24 +6,26 @@ import android.widget.Filter
 import android.widget.Filterable
 import androidx.recyclerview.widget.RecyclerView
 import com.example.asf_jets.databinding.ItemBibitBinding
+import java.util.Locale
 
 class BibitAdapter(
     dataAwal: List<Bibit>,
-    private val onPesanClick: (Bibit) -> Unit
+    private val onItemClick: (Bibit) -> Unit
 ) : RecyclerView.Adapter<BibitAdapter.BibitViewHolder>(), Filterable {
 
     // Daftar lengkap (sumber data) dan daftar yang sedang ditampilkan (hasil filter)
     private val semuaBibit = ArrayList(dataAwal)
     private var tampilBibit = ArrayList(dataAwal)
 
-    // Dipanggil setelah filter selesai, mengirim jumlah hasil (untuk teks "tidak ditemukan")
+    private var varietasAktif = ""   // varietas dari Chip ("" = semua)
+    private var kataCari = ""        // kata dari SearchView
+
+    // Dipanggil setelah filter selesai, mengirim jumlah hasil
     var onHasilFilter: ((Int) -> Unit)? = null
 
-    // ViewHolder: memegang view satu item (lewat ViewBinding)
     class BibitViewHolder(val binding: ItemBibitBinding) :
         RecyclerView.ViewHolder(binding.root)
 
-    // Membuat ViewHolder dari item_bibit.xml
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BibitViewHolder {
         val binding = ItemBibitBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
@@ -31,53 +33,58 @@ class BibitAdapter(
         return BibitViewHolder(binding)
     }
 
-    // Mengisi data ke view sesuai posisi
     override fun onBindViewHolder(holder: BibitViewHolder, position: Int) {
         val bibit = tampilBibit[position]
+        val stok = String.format(Locale.forLanguageTag("id-ID"), "%,d", bibit.stok)
+
         holder.binding.tvNamaBibit.text = bibit.nama
-        holder.binding.tvVarietas.text = "${bibit.varietas} · ${bibit.umur}"
+        holder.binding.tvVarietas.text = bibit.varietas
+        holder.binding.tvUmur.text = bibit.umur
         holder.binding.tvHarga.text = bibit.harga
-        holder.binding.tvStok.text = "Stok: ${bibit.stok} bibit"
-        holder.binding.btnPesan.setOnClickListener {
-            onPesanClick(bibit)
-        }
+        holder.binding.tvStok.text = "Stok $stok bibit"
+
+        // Ketuk kartu -> Detail Bibit
+        holder.binding.root.setOnClickListener { onItemClick(bibit) }
     }
 
-    // Jumlah item yang ditampilkan
     override fun getItemCount(): Int = tampilBibit.size
 
     // Titik masuk pencarian dari SearchView
     fun cari(kata: String) {
+        kataCari = kata
         filter.filter(kata)
     }
 
-    // Wajib karena implement Filterable
-    override fun getFilter(): Filter = object : Filter() {
+    // Titik masuk filter dari ChipGroup
+    fun filterVarietas(varietas: String) {
+        varietasAktif = varietas
+        filter.filter(kataCari)
+    }
 
-        // Berjalan di background thread: menyaring semuaBibit
+    override fun getFilter(): Filter = object : Filter() {
         override fun performFiltering(constraint: CharSequence?): FilterResults {
             val kata = constraint?.toString().orEmpty().trim().lowercase()
             val hasil = ArrayList<Bibit>()
 
-            if (kata.isEmpty()) {
-                hasil.addAll(semuaBibit)
-            } else {
-                for (bibit in semuaBibit) {
-                    if (bibit.nama.lowercase().contains(kata) ||
+            for (bibit in semuaBibit) {
+                val cocokVarietas = varietasAktif.isEmpty() ||
+                        bibit.varietas.contains(varietasAktif, ignoreCase = true)
+                val cocokKata = kata.isEmpty() ||
+                        bibit.nama.lowercase().contains(kata) ||
                         bibit.varietas.lowercase().contains(kata) ||
                         bibit.umur.lowercase().contains(kata)
-                    ) {
-                        hasil.add(bibit)
-                    }
+
+                if (cocokVarietas && cocokKata) {
+                    hasil.add(bibit)
                 }
             }
+
             return FilterResults().apply {
                 values = hasil
                 count = hasil.size
             }
         }
 
-        // Berjalan di main thread: tampilkan hasil ke RecyclerView
         @Suppress("UNCHECKED_CAST")
         override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
             tampilBibit = results?.values as? ArrayList<Bibit> ?: ArrayList()

@@ -1,10 +1,13 @@
 package com.example.asf_jets.data.model
 
 import com.example.asf_jets.pesanan.Pesanan
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
 // Bentuk data pesanan di tabel Supabase
+@Entity(tableName = "pesanan")
 data class PesananModel(
-    val id: String,
+    @PrimaryKey val id: String,
     val nama_bibit: String,
     val jumlah: Int,
     val total: Long,
@@ -53,4 +56,6 @@ fun keSupabase(p: Pesanan, username: String): PesananModel {
         username = username,
         waktu = p.waktu
     )
+
+
 }

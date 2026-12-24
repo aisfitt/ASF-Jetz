@@ -19,16 +19,88 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <HorizontalScrollView
+        android:id="@+id/scrollChip"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupVarietas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSemua"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Semua" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSimalungun"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Simalungun" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipPpks540"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PPKS 540" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipYangambi"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Yangambi" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSocfindo"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Socfindo" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLonsum"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lonsum" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDamiMas"
+                style="@style/ChipVarietas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Dami Mas" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvBibit"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingVertical="8dp"
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/scrollChip" />
 
     <TextView
         android:id="@+id/tvKosong"
@@ -42,6 +114,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/scrollChip" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

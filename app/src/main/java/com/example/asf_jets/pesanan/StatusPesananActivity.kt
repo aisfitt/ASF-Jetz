@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import android.view.Menu
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import com.example.asf_jets.data.AppDatabase
+import com.google.android.material.snackbar.Snackbar
 
 class StatusPesananActivity : AppCompatActivity() {
 
@@ -30,6 +32,7 @@ class StatusPesananActivity : AppCompatActivity() {
     private lateinit var statusAdapter: StatusAdapter
 
     private val api = SupabaseApiClient.apiService
+    private lateinit var db: AppDatabase
     private var username = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,16 +67,17 @@ class StatusPesananActivity : AppCompatActivity() {
         binding.rvStatus.layoutManager = LinearLayoutManager(this)
         binding.rvStatus.adapter = statusAdapter
 
+        db = AppDatabase.getInstance(this)
+
         muatPesanan()
     }
 
-    // === READ: ambil pesanan milik user yang login, terbaru di atas ===
+    // === READ: ambil dari Supabase, simpan ke Room, lalu tampilkan dari Room ===
     private fun muatPesanan() {
         lifecycleScope.launch {
             try {
                 val hasil = api.getPesanan("eq.$username", "waktu.desc")
-                statusAdapter.isiData(hasil.map { keTampilan(it) })
-                perbaruiTampilanKosong()
+                db.pesananDao().insertAll(hasil)   // simpan ke Room
             } catch (e: Exception) {
                 Toast.makeText(
                     this@StatusPesananActivity,
@@ -81,6 +85,11 @@ class StatusPesananActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
+            // Tampilkan data dari Room (seperti fetchNotes() di modul)
+            val data = db.pesananDao().getByUsername(username)
+            statusAdapter.isiData(data.map { keTampilan(it) })
+            perbaruiTampilanKosong()
         }
     }
 
@@ -103,6 +112,7 @@ class StatusPesananActivity : AppCompatActivity() {
             try {
                 val response = api.ubahStatusPesanan("eq.${pesanan.id}", StatusRequest(statusBaru))
                 if (response.isSuccessful) {
+                    db.pesananDao().updateStatus(pesanan.id, statusBaru)
                     statusAdapter.perbarui(pesanan.copy(status = statusBaru))
                 } else {
                     Toast.makeText(
@@ -141,6 +151,7 @@ class StatusPesananActivity : AppCompatActivity() {
             try {
                 val response = api.hapusPesanan("eq.${pesanan.id}")
                 if (response.isSuccessful) {
+                    db.pesananDao().deleteById(pesanan.id)
                     statusAdapter.hapus(pesanan.id)
                     perbaruiTampilanKosong()
                     Toast.makeText(
