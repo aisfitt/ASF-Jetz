@@ -36,6 +36,7 @@
             android:paddingTop="20dp"
             android:paddingBottom="32dp">
 
+
             <!-- ===== HEADER ===== -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -52,7 +53,7 @@
                     android:text="Hi, Pengguna"
                     android:textColor="@color/primary"
                     android:textSize="22sp"
-                    app:layout_constraintEnd_toStartOf="@id/cvSearch"
+                    app:layout_constraintEnd_toStartOf="@id/cvAvatar"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -65,30 +66,114 @@
                     android:text="Bibit sawit unggul untuk kebun Anda"
                     android:textColor="@color/secondary"
                     android:textSize="12sp"
-                    app:layout_constraintEnd_toStartOf="@id/cvSearch"
+                    app:layout_constraintEnd_toStartOf="@id/cvAvatar"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cvSearch"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:id="@+id/cvAvatar"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     app:cardBackgroundColor="@color/primary"
-                    app:cardCornerRadius="22dp"
+                    app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="Cari bibit"
-                        android:src="@drawable/ic_search"
-                        android:tint="@color/white" />
+                    <TextView
+                        android:id="@+id/tvAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:fontFamily="@font/poppins_bold"
+                        android:gravity="center"
+                        android:text="P"
+                        android:textColor="@color/muted_gold"
+                        android:textSize="20sp" />
                 </com.google.android.material.card.MaterialCardView>
             </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- ===== STATUS PESANAN (hanya tampil kalau sudah pernah memesan) ===== -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cvStatusPesanan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/poppins_bold"
+                            android:text="Pesanan Anda"
+                            android:textColor="@color/primary"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/tvStatusLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_chip"
+                            android:fontFamily="@font/poppins_medium"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:text="Diproses"
+                            android:textColor="@color/primary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvStatusIsi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:text="Nama bibit"
+                        android:textColor="@color/primary_shade_1"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvStatusId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_regular"
+                        android:text="PSN-000000000000"
+                        android:textColor="@color/secondary"
+                        android:textSize="11sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLihatStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="20dp"
+                        android:text="Lihat Status"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/primary"
+                        app:cornerRadius="20dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- ===== BANNER ===== -->
             <com.google.android.material.card.MaterialCardView
@@ -124,7 +209,7 @@
                         android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPesanSekarang"
+                        android:id="@+id/btnCaraMemesan"
                         android:layout_width="wrap_content"
                         android:layout_height="42dp"
                         android:layout_marginTop="16dp"
@@ -132,7 +217,7 @@
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:paddingHorizontal="22dp"
-                        android:text="Pesan Sekarang"
+                        android:text="Cara Memesan"
                         android:textAllCaps="false"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
@@ -141,11 +226,164 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- ===== PINTASAN INFO (FITUR PENDUKUNG) ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/cvInfoProfil"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_circle_soft">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Profil Perusahaan"
+                            android:src="@drawable/ic_perusahaan" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="Profil\nPerusahaan"
+                        android:textColor="@color/primary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cvInfoArtikel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_circle_soft">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="Artikel"
+                            android:src="@drawable/ic_artikel" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="Artikel"
+                        android:textColor="@color/primary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cvInfoFaq"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_circle_soft">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="FAQ"
+                            android:src="@drawable/ic_faq" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="FAQ"
+                        android:textColor="@color/primary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cvInfoWa"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <FrameLayout
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_circle_soft">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="WhatsApp"
+                            android:src="@drawable/ic_chat" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:gravity="center"
+                        android:text="WhatsApp"
+                        android:textColor="@color/primary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- ===== LAYANAN UTAMA (GRID) ===== -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
                 android:fontFamily="@font/poppins_bold"
                 android:text="Layanan Utama"
                 android:textColor="@color/secondary"
@@ -158,57 +396,7 @@
                 android:layout_marginHorizontal="-6dp"
                 android:layout_marginTop="8dp"
                 android:nestedScrollingEnabled="false"
-                android:overScrollMode="never" />>
-
-            <!-- ===== STATUS PESANAN ===== -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardBackgroundColor="@color/primary_shade_4"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_bold"
-                        android:text="Status Pesanan"
-                        android:textColor="@color/primary"
-                        android:textSize="16sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:fontFamily="@font/poppins_regular"
-                        android:text="Pantau perkembangan pesanan bibit Anda."
-                        android:textColor="@color/primary_shade_1"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLihatStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="14dp"
-                        android:fontFamily="@font/poppins_medium"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="20dp"
-                        android:text="Lihat Status"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="20dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:overScrollMode="never" />
 
             <!-- ===== BIBIT PILIHAN ===== -->
             <TextView
@@ -242,10 +430,13 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <View
+                        <ImageView
+                            android:id="@+id/ivBibit1"
                             android:layout_width="match_parent"
                             android:layout_height="96dp"
-                            android:background="@color/sage" />
+                            android:background="@color/sage"
+                            android:contentDescription="Foto bibit"
+                            android:scaleType="centerCrop" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -254,20 +445,32 @@
                             android:padding="12dp">
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvBibitNama1"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
                                 android:fontFamily="@font/poppins_bold"
-                                android:text="Bibit Sawit 1"
+                                android:maxLines="2"
+                                android:minLines="2"
                                 android:textColor="@color/primary"
                                 android:textSize="13sp" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvBibitInfo1"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_regular"
-                                android:text="Varietas · Umur · Stok"
                                 android:textColor="@color/secondary"
                                 android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvBibitHarga1"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:fontFamily="@font/poppins_bold"
+                                android:textColor="@color/primary"
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -287,10 +490,13 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <View
+                        <ImageView
+                            android:id="@+id/ivBibit2"
                             android:layout_width="match_parent"
                             android:layout_height="96dp"
-                            android:background="@color/sage" />
+                            android:background="@color/sage"
+                            android:contentDescription="Foto bibit"
+                            android:scaleType="centerCrop" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -299,126 +505,36 @@
                             android:padding="12dp">
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvBibitNama2"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
                                 android:fontFamily="@font/poppins_bold"
-                                android:text="Bibit Sawit 2"
+                                android:maxLines="2"
+                                android:minLines="2"
                                 android:textColor="@color/primary"
                                 android:textSize="13sp" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvBibitInfo2"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_regular"
-                                android:text="Varietas · Umur · Stok"
                                 android:textColor="@color/secondary"
                                 android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tvBibitHarga2"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:fontFamily="@font/poppins_bold"
+                                android:textColor="@color/primary"
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-
-            <!-- ===== INFO PERUSAHAAN (FITUR PENDUKUNG) ===== -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:fontFamily="@font/poppins_bold"
-                android:text="Info Perusahaan"
-                android:textColor="@color/secondary"
-                android:textSize="16sp" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cvInfoProfil"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        app:cardBackgroundColor="@color/warm_ivory"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_medium"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp"
-                            android:text="Profil Perusahaan"
-                            android:textColor="@color/primary"
-                            android:textSize="12sp" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cvInfoArtikel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        app:cardBackgroundColor="@color/warm_ivory"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_medium"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp"
-                            android:text="Artikel"
-                            android:textColor="@color/primary"
-                            android:textSize="12sp" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cvInfoFaq"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="10dp"
-                        app:cardBackgroundColor="@color/warm_ivory"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_medium"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp"
-                            android:text="FAQ"
-                            android:textColor="@color/primary"
-                            android:textSize="12sp" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cvInfoWa"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:cardBackgroundColor="@color/warm_ivory"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_medium"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp"
-                            android:text="WhatsApp"
-                            android:textColor="@color/primary"
-                            android:textSize="12sp" />
-                    </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
-            </HorizontalScrollView>
 
         </LinearLayout>
     </ScrollView>

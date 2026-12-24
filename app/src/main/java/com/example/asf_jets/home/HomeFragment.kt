@@ -1,8 +1,13 @@
 package com.example.asf_jets.home
 
 import android.content.ActivityNotFoundException
+import android.widget.TextView
 import android.content.Context
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.asf_jets.data.api.SupabaseApiClient
+import com.example.asf_jets.pesanan.Pesanan
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -22,6 +27,7 @@ import com.example.asf_jets.katalog.Bibit
 import com.example.asf_jets.katalog.DataBibit
 import com.example.asf_jets.katalog.DetailBibitActivity
 import com.example.asf_jets.pesanan.StatusPesananActivity
+import com.example.asf_jets.pesanan.tutorial.TutorialPesananActivity
 
 class HomeFragment : Fragment() {
 
@@ -49,9 +55,15 @@ class HomeFragment : Fragment() {
         val username = sharedPref.getString("username", "Pengguna")
         binding.tvGreeting.text = "Hi, $username"
 
+        // Avatar: huruf depan username, diketuk -> tab Profil
+        binding.tvAvatar.text = (username ?: "P").take(1).uppercase()
+        binding.cvAvatar.setOnClickListener {
+            pindahTab(R.id.profil)
+        }
+
         // Grid Layanan Utama (RecyclerView + GridLayoutManager)
         val daftarLayanan = listOf(
-            LayananModel("Katalog Bibit", "Melihat varietas, harga, umur, dan stok.", R.drawable.ic_catalog_hitam, R.id.katalog),
+            LayananModel("Katalog Bibit", "Melihat varietas, harga, umur, dan stok.", R.drawable.ic_catalog_filled, R.id.katalog),
             LayananModel("Pemesanan Bibit", "Memilih bibit, jumlah, dan mengisi data pemesanan.", R.drawable.ic_pesanan_hitam, R.id.pesanan),
             LayananModel("Ulasan Customer", "Memberikan rating dan ulasan setelah pembelian.", R.drawable.ic_ulasan_hitam, R.id.ulasan),
             LayananModel("Profil", "Akun, profil developer, dan logout.", R.drawable.ic_profil_hitam, R.id.profil)
@@ -72,23 +84,17 @@ class HomeFragment : Fragment() {
             this.adapter = layananAdapter
         }
 
-        // Tombol cari -> tab Katalog
-        binding.cvSearch.setOnClickListener {
-            pindahTab(R.id.katalog)
+        // Bibit pilihan = bibit yang ditandai unggulan di DataBibit
+        val pilihan = DataBibit.semua.filter { it.unggulan }.take(2)
+        isiBibitPilihan(pilihan.getOrNull(0), binding.cvBibit1,
+            binding.tvBibitNama1, binding.tvBibitInfo1, binding.tvBibitHarga1)
+        isiBibitPilihan(pilihan.getOrNull(1), binding.cvBibit2,
+            binding.tvBibitNama2, binding.tvBibitInfo2, binding.tvBibitHarga2)
+
+        binding.btnCaraMemesan.setOnClickListener {
+            startActivity(Intent(requireContext(), TutorialPesananActivity::class.java))
         }
 
-        // Bibit pilihan -> Detail Bibit
-        binding.cvBibit1.setOnClickListener {
-            bukaDetail(DataBibit.semua[0])
-        }
-        binding.cvBibit2.setOnClickListener {
-            bukaDetail(DataBibit.semua[1])
-        }
-
-        // Pesan sekarang -> tab Katalog (pilih bibit dulu), lihat status -> Status Pesanan
-        binding.btnPesanSekarang.setOnClickListener {
-            pindahTab(R.id.katalog)
-        }
         binding.btnLihatStatus.setOnClickListener {
             startActivity(Intent(requireContext(), StatusPesananActivity::class.java))
         }
@@ -117,6 +123,19 @@ class HomeFragment : Fragment() {
         intent.putExtra(DetailBibitActivity.EXTRA_NAMA, bibit.nama)
         startActivity(intent)
     }
+    private fun isiBibitPilihan(
+        bibit: Bibit?, kartu: View,
+        nama: TextView, info: TextView, harga: TextView
+    ) {
+        if (bibit == null) {
+            kartu.visibility = View.INVISIBLE
+            return
+        }
+        nama.text = bibit.nama
+        info.text = "${bibit.varietas} · ${bibit.umur}"
+        harga.text = bibit.harga
+        kartu.setOnClickListener { bukaDetail(bibit) }
+    }
 
     // Membuka chat WhatsApp Berkah Palma (lewat link wa.me)
     private fun bukaWhatsApp() {
@@ -129,13 +148,43 @@ class HomeFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        muatPesananTerakhir()
+    }
+
+    // Kartu pesanan hanya tampil kalau user yang login sudah punya pesanan
+    private fun muatPesananTerakhir() {
+        val username = requireContext()
+            .getSharedPreferences("UserPref", Context.MODE_PRIVATE)
+            .getString("username", "") ?: ""
+
+        binding.cvStatusPesanan.visibility = View.GONE
+        if (username.isEmpty()) return
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val hasil = SupabaseApiClient.apiService.getPesanan("eq.$username", "waktu.desc")
+                val terakhir = hasil.firstOrNull()
+                val b = _binding ?: return@launch
+                if (terakhir != null) {
+                    b.tvStatusLabel.text = Pesanan.labelStatus(terakhir.status)
+                    b.tvStatusIsi.text = "${terakhir.nama_bibit} · ${terakhir.jumlah} bibit"
+                    b.tvStatusId.text = terakhir.id
+                    b.cvStatusPesanan.visibility = View.VISIBLE
+                }
+            } catch (e: Exception) {
+                // Gagal memuat: kartu tetap disembunyikan
+            }
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
 
     companion object {
-        // GANTI dengan nomor WhatsApp asli Berkah Palma (format 62..., tanpa + dan tanpa spasi)
-        private const val NOMOR_WA = "6281234567890"
+        private const val NOMOR_WA = "081269483931"
     }
 }
