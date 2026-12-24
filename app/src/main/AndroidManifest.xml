@@ -89,6 +89,15 @@
         <activity
             android:name=".pesanan.ScanPesananActivity"
             android:exported="false" />
+        <activity
+            android:name=".ulasan.UlasanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ulasan.TulisUlasanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".pofile.ProyekActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

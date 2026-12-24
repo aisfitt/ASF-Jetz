@@ -31,7 +31,7 @@ class WebActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.apply {
             title = "Bibit Sawit Unggul"
-            subtitle = "asianagri.com"
+            subtitle = "berkah palma"
             setDisplayHomeAsUpEnabled(true)
             setDisplayShowHomeEnabled(true)
             setHomeAsUpIndicator(R.drawable.ic_back)
@@ -41,7 +41,7 @@ class WebActivity : AppCompatActivity() {
         binding.webView.apply {
             settings.javaScriptEnabled = true
             webViewClient = WebViewClient() // Agar tautan terbuka di dalam aplikasi
-            loadUrl("https://www.asianagri.com/id/bisnis-kami/benih-unggul-kelapa-sawit/") // URL web yang dituju
+            loadUrl("https://www.instagram.com/berkahpalma_nursery?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==") // URL web yang dituju
         }
     }
 
