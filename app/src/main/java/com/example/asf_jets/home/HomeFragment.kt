@@ -1,33 +1,35 @@
 package com.example.asf_jets.home
 
 import android.content.ActivityNotFoundException
-import android.widget.TextView
 import android.content.Context
 import android.content.Intent
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import com.example.asf_jets.data.api.SupabaseApiClient
-import com.example.asf_jets.pesanan.Pesanan
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.asf_jets.BaseActivity
 import com.example.asf_jets.R
+import com.example.asf_jets.data.api.SupabaseApiClient
 import com.example.asf_jets.databinding.FragmentHomeBinding
 import com.example.asf_jets.info.FaqActivity
 import com.example.asf_jets.info.InfoPerusahaanActivity
 import com.example.asf_jets.katalog.Bibit
 import com.example.asf_jets.katalog.DataBibit
 import com.example.asf_jets.katalog.DetailBibitActivity
+import com.example.asf_jets.katalog.muatGambarBibit
+import com.example.asf_jets.pesanan.Pesanan
 import com.example.asf_jets.pesanan.StatusPesananActivity
 import com.example.asf_jets.pesanan.tutorial.TutorialPesananActivity
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
@@ -84,17 +86,27 @@ class HomeFragment : Fragment() {
             this.adapter = layananAdapter
         }
 
-        // Bibit pilihan = bibit yang ditandai unggulan di DataBibit
-        val pilihan = DataBibit.semua.filter { it.unggulan }.take(2)
-        isiBibitPilihan(pilihan.getOrNull(0), binding.cvBibit1,
-            binding.tvBibitNama1, binding.tvBibitInfo1, binding.tvBibitHarga1)
-        isiBibitPilihan(pilihan.getOrNull(1), binding.cvBibit2,
-            binding.tvBibitNama2, binding.tvBibitInfo2, binding.tvBibitHarga2)
+        // Bibit pilihan = bibit bertanda "unggulan" di tabel Supabase.
+        // Kartu disembunyikan dulu sampai data selesai diunduh.
+        binding.cvBibit1.visibility = View.INVISIBLE
+        binding.cvBibit2.visibility = View.INVISIBLE
+        viewLifecycleOwner.lifecycleScope.launch {
+            DataBibit.muat()
+            val pilihan = DataBibit.semua.filter { it.unggulan }.take(2)
+            isiBibitPilihan(
+                pilihan.getOrNull(0), binding.cvBibit1, binding.ivBibit1,
+                binding.tvBibitNama1, binding.tvBibitInfo1, binding.tvBibitHarga1
+            )
+            isiBibitPilihan(
+                pilihan.getOrNull(1), binding.cvBibit2, binding.ivBibit2,
+                binding.tvBibitNama2, binding.tvBibitInfo2, binding.tvBibitHarga2
+            )
+        }
 
+        // Cara memesan -> tutorial pesanan, lihat status -> Status Pesanan
         binding.btnCaraMemesan.setOnClickListener {
             startActivity(Intent(requireContext(), TutorialPesananActivity::class.java))
         }
-
         binding.btnLihatStatus.setOnClickListener {
             startActivity(Intent(requireContext(), StatusPesananActivity::class.java))
         }
@@ -114,40 +126,7 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun pindahTab(menuId: Int) {
-        (requireActivity() as BaseActivity).pindahTab(menuId)
-    }
-
-    private fun bukaDetail(bibit: Bibit) {
-        val intent = Intent(requireContext(), DetailBibitActivity::class.java)
-        intent.putExtra(DetailBibitActivity.EXTRA_NAMA, bibit.nama)
-        startActivity(intent)
-    }
-    private fun isiBibitPilihan(
-        bibit: Bibit?, kartu: View,
-        nama: TextView, info: TextView, harga: TextView
-    ) {
-        if (bibit == null) {
-            kartu.visibility = View.INVISIBLE
-            return
-        }
-        nama.text = bibit.nama
-        info.text = "${bibit.varietas} · ${bibit.umur}"
-        harga.text = bibit.harga
-        kartu.setOnClickListener { bukaDetail(bibit) }
-    }
-
-    // Membuka chat WhatsApp Berkah Palma (lewat link wa.me)
-    private fun bukaWhatsApp() {
-        val pesan = Uri.encode("Halo Berkah Palma, saya ingin bertanya tentang bibit sawit.")
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$NOMOR_WA?text=$pesan"))
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), "WhatsApp tidak dapat dibuka", Toast.LENGTH_SHORT).show()
-        }
-    }
-
+    // Muat ulang kartu pesanan setiap Home tampil lagi (misalnya setelah memesan)
     override fun onResume() {
         super.onResume()
         muatPesananTerakhir()
@@ -179,12 +158,51 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun pindahTab(menuId: Int) {
+        (requireActivity() as BaseActivity).pindahTab(menuId)
+    }
+
+    private fun bukaDetail(bibit: Bibit) {
+        val intent = Intent(requireContext(), DetailBibitActivity::class.java)
+        intent.putExtra(DetailBibitActivity.EXTRA_NAMA, bibit.nama)
+        startActivity(intent)
+    }
+
+    // Mengisi satu kartu Bibit Pilihan; kalau tidak ada datanya kartu tetap tersembunyi
+    private fun isiBibitPilihan(
+        bibit: Bibit?, kartu: View, foto: ImageView,
+        nama: TextView, info: TextView, harga: TextView
+    ) {
+        if (bibit == null) {
+            kartu.visibility = View.INVISIBLE
+            return
+        }
+        kartu.visibility = View.VISIBLE
+        foto.muatGambarBibit(bibit)
+        nama.text = bibit.nama
+        info.text = "${bibit.varietas} · ${bibit.umur}"
+        harga.text = bibit.harga
+        kartu.setOnClickListener { bukaDetail(bibit) }
+    }
+
+    // Membuka chat WhatsApp Berkah Palma (lewat link wa.me)
+    private fun bukaWhatsApp() {
+        val pesan = Uri.encode("Halo Berkah Palma, saya ingin bertanya tentang bibit sawit.")
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$NOMOR_WA?text=$pesan"))
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(requireContext(), "WhatsApp tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
 
     companion object {
-        private const val NOMOR_WA = "081269483931"
+        // GANTI dengan nomor WhatsApp asli Berkah Palma (format 62..., tanpa + dan tanpa spasi)
+        private const val NOMOR_WA = "6281269483931"
     }
 }
