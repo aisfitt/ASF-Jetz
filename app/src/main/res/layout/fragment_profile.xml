@@ -1,106 +1,190 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    tools:context=".profil.ProfilFragment">
+    android:orientation="vertical">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/primary"
-        app:titleTextColor="@android:color/white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:titleTextAppearance="@style/JudulToolbar"
+        app:titleTextColor="@android:color/white" />
 
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:fontFamily="@font/poppins_bold"
-        android:text="Ini Halaman Profil"
-        android:textColor="@color/primary"
-        android:textSize="28sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-    <Button
-        android:id="@+id/btnProjek"
-        android:layout_width="220dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="36dp"
-        android:backgroundTint="@color/secondary"
-        android:fontFamily="@font/poppins_medium"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="My Project"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        app:cornerRadius="24dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-    <Button
-        android:id="@+id/btnWeb"
-        android:layout_width="220dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="@color/warm_ivory"
-        android:fontFamily="@font/poppins_medium"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Kunjungi Web"
-        android:textAllCaps="false"
-        android:textColor="@color/secondary"
-        android:textSize="15sp"
-        app:cornerRadius="24dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnProjek" />
+            <!-- Kartu akun -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_item"
+                android:gravity="center_vertical"
+                android:padding="16dp">
 
-    <Button
-        android:id="@+id/btnProfile"
-        android:layout_width="220dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="@color/primary"
-        android:fontFamily="@font/poppins_medium"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Profil Developer"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        app:cornerRadius="24dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnWeb" />
+                <TextView
+                    android:id="@+id/tvAvatar"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:background="@drawable/bg_circle_primary"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="24sp" />
 
-    <Button
-        android:id="@+id/btnLogout"
-        android:layout_width="220dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="@color/error"
-        android:fontFamily="@font/poppins_medium"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Log Out"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        app:cornerRadius="24dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnProfile" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:id="@+id/tvNama"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_bold"
+                        android:textColor="@color/primary"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/tvEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_regular"
+                        android:textColor="@color/secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView style="@style/JudulMenu" android:text="Aktivitas Saya" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/primary_shade_4"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/btnPesananSaya"
+                        style="@style/MenuProfil"
+                        android:text="Pesanan Saya"
+                        app:drawableStartCompat="@drawable/ic_menu_pesanan" />
+
+                    <TextView
+                        android:id="@+id/btnUlasanSaya"
+                        style="@style/MenuProfil"
+                        android:text="Ulasan Customer"
+                        app:drawableStartCompat="@drawable/ic_menu_ulasan" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/JudulMenu" android:text="Bantuan dan Informasi" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/primary_shade_4"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/btnPerusahaan"
+                        style="@style/MenuProfil"
+                        android:text="Profil Perusahaan"
+                        app:drawableStartCompat="@drawable/ic_perusahaan" />
+
+                    <TextView
+                        android:id="@+id/btnWeb"
+                        style="@style/MenuProfil"
+                        android:text="Kunjungi Web"
+                        app:drawableStartCompat="@drawable/ic_artikel" />
+
+                    <TextView
+                        android:id="@+id/btnFaq"
+                        style="@style/MenuProfil"
+                        android:text="FAQ"
+                        app:drawableStartCompat="@drawable/ic_faq" />
+
+                    <TextView
+                        android:id="@+id/btnWa"
+                        style="@style/MenuProfil"
+                        android:text="Hubungi via WhatsApp"
+                        app:drawableStartCompat="@drawable/ic_chat" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView style="@style/JudulMenu" android:text="Tentang Aplikasi" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/primary_shade_4"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/btnProjek"
+                        style="@style/MenuProfil"
+                        android:text="My Project: Jetz"
+                        app:drawableStartCompat="@drawable/ic_catalog_filled" />
+                    <TextView
+                        android:id="@+id/btnProjekBerkah"
+                        style="@style/MenuProfil"
+                        android:text="My Project: Berkah Palma"
+                        app:drawableStartCompat="@drawable/ic_perusahaan" />
+
+                    <TextView
+                        android:id="@+id/btnProfile"
+                        style="@style/MenuProfil"
+                        android:text="Profil Developer"
+                        app:drawableStartCompat="@drawable/ic_menu_orang" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/poppins_bold"
+                android:text="Log Out"
+                android:textAllCaps="false"
+                android:textColor="@color/error"
+                app:strokeColor="@color/error" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

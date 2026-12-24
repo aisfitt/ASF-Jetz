@@ -124,23 +124,37 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     // Setelah berhasil tersimpan di Supabase: simpan juga ke RegisterPref (dipakai halaman Login)
-    private fun simpanLokalDanLanjut(nama: String, email: String, username: String, password: String) {
-        val registerPref = getSharedPreferences("RegisterPref", Context.MODE_PRIVATE)
-        val editor = registerPref.edit()
-        editor.putString("nama", nama)
-        editor.putString("email", email)
-        editor.putString("username", username)
-        editor.putString("password", password)
-        editor.apply()
 
-        Log.d("RegisterActivity", "Registrasi berhasil: $username ($email)")
+    private fun simpanLokalDanLanjut(
+        nama: String,
+        email: String,
+        username: String,
+        password: String
+    ) {
+        // Simpan informasi profil saja, bukan password
+        val registerPref = getSharedPreferences(
+            "RegisterPref",
+            Context.MODE_PRIVATE
+        )
 
-        // Tampilkan halaman informasi "Registrasi Berhasil"
-        val intent = Intent(this, RegisterSuccessActivity::class.java)
+        registerPref.edit().apply {
+            putString("nama", nama)
+            putString("email", email)
+            putString("username", username)
+            remove("password")
+            apply()
+        }
+
+        val intent = Intent(
+            this,
+            RegisterSuccessActivity::class.java
+        )
+
         intent.putExtra("EXTRA_NAMA", nama)
         startActivity(intent)
-        finish() // Tutup halaman registrasi supaya tidak bisa kembali ke form
+        finish()
     }
+
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {

@@ -1,14 +1,16 @@
+
 package com.example.asf_jets.auth
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.example.asf_jets.BaseActivity
-import com.example.asf_jets.MainActivity
+import com.example.asf_jets.data.api.SupabaseApiClient
 import com.example.asf_jets.databinding.ActivityLoginBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
@@ -22,64 +24,93 @@ class LoginActivity : AppCompatActivity() {
 
         binding.btnLogin.setOnClickListener {
             val username = binding.etUsername.text.toString().trim()
-            val password = binding.etPassword.text.toString().trim()
+            val password = binding.etPassword.text.toString()
 
             if (username.isEmpty()) {
-                binding.etUsername.error = "Username nggak boleh kosong!"
+                binding.etUsername.error = "Username tidak boleh kosong!"
                 return@setOnClickListener
             }
 
             if (password.isEmpty()) {
-                binding.etPassword.error = "Password nggak boleh kosong!"
+                binding.etPassword.error = "Password tidak boleh kosong!"
                 return@setOnClickListener
             }
 
-            // Kondisi 1: username sama dengan password
-            val isSamaPersis = username == password
+            binding.btnLogin.isEnabled = false
 
-            // Kondisi 2: username dan password cocok dengan data registrasi
-            val registerPref = getSharedPreferences("RegisterPref", Context.MODE_PRIVATE)
-            val savedUsername = registerPref.getString("username", null)
-            val savedPassword = registerPref.getString("password", null)
-            val isCocokRegistrasi = savedUsername != null &&
-                    username == savedUsername &&
-                    password == savedPassword
+            lifecycleScope.launch {
+                try {
+                    // Cari akun berdasarkan username di Supabase
+                    val akun = SupabaseApiClient.apiService
+                        .getUserByUsername("eq.$username")
+                        .firstOrNull()
 
-            // Gagal jika kedua kondisi tidak terpenuhi
-            if (!isSamaPersis && !isCocokRegistrasi) {
-                tampilkanErrorLogin()
-                return@setOnClickListener
+                    // Periksa password akun yang ditemukan
+                    if (akun == null || akun.password != password) {
+                        tampilkanErrorLogin()
+                        return@launch
+                    }
+
+                    // Simpan sesi dan identitas akun
+                    getSharedPreferences(
+                        "UserPref",
+                        MODE_PRIVATE
+                    ).edit().apply {
+                        putBoolean("isLoggedIn", true)
+                        putString("username", akun.username)
+                        putString("nama", akun.nama)
+                        putString("email", akun.email)
+                        apply()
+                    }
+
+                    Toast.makeText(
+                        this@LoginActivity,
+                        "Login berhasil",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    val intent = Intent(
+                        this@LoginActivity,
+                        BaseActivity::class.java
+                    )
+
+                    intent.putExtra("EXTRA_USERNAME", akun.username)
+                    startActivity(intent)
+                    finish()
+
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@LoginActivity,
+                        "Tidak dapat terhubung ke server",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } finally {
+                    binding.btnLogin.isEnabled = true
+                }
             }
-
-            // === SIMPAN SESI LOGIN ===
-            val sharedPref = getSharedPreferences("UserPref", Context.MODE_PRIVATE)
-            val editor = sharedPref.edit()
-            editor.putBoolean("isLoggedIn", true)
-            editor.putString("username", username)
-            editor.apply()
-
-            Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
-
-            // Pindah ke MainActivity
-            val intent = Intent(this@LoginActivity, BaseActivity::class.java)
-            intent.putExtra("EXTRA_USERNAME", username)
-            startActivity(intent)
-            finish() // Tutup LoginActivity agar pengguna tidak bisa kembali ke login pakai tombol Back
         }
 
         binding.btnRegisterGmail.setOnClickListener {
-            val intent = Intent(this, RegisterEmailActivity::class.java)
-            startActivity(intent)
+            startActivity(
+                Intent(this, RegisterEmailActivity::class.java)
+            )
+        }
+
+        binding.tvSignUpLink.setOnClickListener {
+            startActivity(
+                Intent(this, RegisterEmailActivity::class.java)
+            )
         }
     }
 
     private fun tampilkanErrorLogin() {
         MaterialAlertDialogBuilder(this)
             .setTitle("Login Gagal")
-            .setMessage("Username atau password salah. Pastikan sesuai dengan data registrasi.")
-            .setPositiveButton("OK") { dialog, _ ->
-                dialog.dismiss()
-            }
+            .setMessage(
+                "Username atau password salah. " +
+                        "Silakan periksa kembali data akunmu."
+            )
+            .setPositiveButton("OK", null)
             .show()
     }
 }
